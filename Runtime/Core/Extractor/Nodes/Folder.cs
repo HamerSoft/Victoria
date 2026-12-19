@@ -80,6 +80,34 @@ namespace HamerSoft.Victoria.Core.Extractor.Nodes
             node.Parent = this;
         }
 
+        /// <summary>
+        /// Recursively counts the files and folders contained in this folder's subtree
+        /// </summary>
+        /// <returns>the file and folder counts of all descendants, excluding this folder itself</returns>
+        public NodeMetrics GetMetrics()
+        {
+            int fileCount = 0;
+            int folderCount = 0;
+            CountChildren(this, ref fileCount, ref folderCount);
+            return new NodeMetrics(fileCount, folderCount);
+        }
+
+        private static void CountChildren(Folder folder, ref int fileCount, ref int folderCount)
+        {
+            foreach (var child in folder.Children)
+            {
+                if (child is Folder childFolder)
+                {
+                    folderCount++;
+                    CountChildren(childFolder, ref fileCount, ref folderCount);
+                }
+                else
+                {
+                    fileCount++;
+                }
+            }
+        }
+
         /// <inheritdoc/>
         public override Task WriteOut(string rootPath)
         {
