@@ -314,6 +314,37 @@ namespace HamerSoft.Victoria.Tests.Editor
         }
 
         [Test]
+        public void Parse_MultipleAssetsAcrossFolders_MetricsFileCountMatchesAssetsAdded()
+        {
+            _packageFile = new UnityPackageBuilder()
+                .AddAsset("Scripts/ScriptA.cs")
+                .AddAsset("Scripts/ScriptB.cs")
+                .AddAsset("Scripts/Utils/Helper.cs")
+                .AddAsset("Textures/Logo.png")
+                .AddAsset("TopLevel.cs")
+                .Build();
+
+            var root = Extractor.Parse(_packageFile);
+
+            Assert.AreEqual(5, root.GetMetrics().FileCount);
+        }
+
+        [Test]
+        public void Parse_MultipleAssetsAcrossFolders_MetricsFolderCountMatchesFoldersCreated()
+        {
+            _packageFile = new UnityPackageBuilder()
+                .AddAsset("Scripts/ScriptA.cs")
+                .AddAsset("Scripts/Utils/Helper.cs")
+                .AddAsset("Textures/Logo.png")
+                .Build();
+
+            var root = Extractor.Parse(_packageFile);
+
+            // Scripts, Scripts/Utils, Textures
+            Assert.AreEqual(3, root.GetMetrics().FolderCount);
+        }
+
+        [Test]
         public void Parse_Asset_PathResolvedIncludingRootFolder()
         {
             _packageFile = new UnityPackageBuilder("mypackage.unitypackage")

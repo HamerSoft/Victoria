@@ -216,5 +216,71 @@ namespace HamerSoft.Victoria.Tests.Editor
 
             Assert.AreEqual(b, result);
         }
+
+        [Test]
+        public void GetMetrics_EmptyFolder_ReturnsZeroFileAndFolderCount()
+        {
+            var root = new Folder("Root");
+
+            var metrics = root.GetMetrics();
+
+            Assert.AreEqual(0, metrics.FileCount);
+            Assert.AreEqual(0, metrics.FolderCount);
+        }
+
+        [Test]
+        public void GetMetrics_SingleAssetChild_CountsOneFileZeroFolders()
+        {
+            var root = new Folder("Root");
+            root.AddChild(new Asset { Name = "Script", ContentType = ".cs" });
+
+            var metrics = root.GetMetrics();
+
+            Assert.AreEqual(1, metrics.FileCount);
+            Assert.AreEqual(0, metrics.FolderCount);
+        }
+
+        [Test]
+        public void GetMetrics_SingleEmptyFolderChild_CountsZeroFilesOneFolder()
+        {
+            var root = new Folder("Root");
+            root.AddChild(new Folder("Scripts"));
+
+            var metrics = root.GetMetrics();
+
+            Assert.AreEqual(0, metrics.FileCount);
+            Assert.AreEqual(1, metrics.FolderCount);
+        }
+
+        [Test]
+        public void GetMetrics_NestedFoldersWithAssets_CountsRecursively()
+        {
+            var root = new Folder("Root");
+            var scripts = new Folder("Scripts");
+            var utils = new Folder("Utils");
+            root.AddChild(scripts);
+            scripts.AddChild(utils);
+            scripts.AddChild(new Asset { Name = "ScriptA", ContentType = ".cs" });
+            utils.AddChild(new Asset { Name = "Helper", ContentType = ".cs" });
+
+            var metrics = root.GetMetrics();
+
+            Assert.AreEqual(2, metrics.FileCount);
+            Assert.AreEqual(2, metrics.FolderCount);
+        }
+
+        [Test]
+        public void GetMetrics_MultipleSiblingFoldersAndAssets_CountsAll()
+        {
+            var root = new Folder("Root");
+            root.AddChild(new Asset { Name = "Readme", ContentType = ".md" });
+            root.AddChild(new Folder("Scripts"));
+            root.AddChild(new Folder("Textures"));
+
+            var metrics = root.GetMetrics();
+
+            Assert.AreEqual(1, metrics.FileCount);
+            Assert.AreEqual(2, metrics.FolderCount);
+        }
     }
 }
